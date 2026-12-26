@@ -3,7 +3,25 @@ import SwiftData
 import DiagnosticsKit
 import PitchKit
 
+/// Unit tests run inside the app. Under them, launch an empty app instead, so the real
+/// one never opens its store or starts iCloud sync.
 @main
+enum Launcher {
+    private static let isRunningTests =
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+            || NSClassFromString("XCTestCase") != nil
+
+    @MainActor static func main() {
+        if isRunningTests { TestHostApp.main() } else { GuitarApp.main() }
+    }
+}
+
+private struct TestHostApp: App {
+    var body: some Scene {
+        WindowGroup { EmptyView() }
+    }
+}
+
 struct GuitarApp: App {
     /// Composition root: the one place that knows both the shared services and the platform adapters.
     @State private var audio = AudioHub(
